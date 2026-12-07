@@ -1,0 +1,434 @@
+/* ── Farofê · tokens ─────────────────────────────────────────────────────
+   O site inteiro é um filme: cenas em tela cheia que se dissolvem uma na outra,
+   tons cappuccino / madeira, textos soltos (sem caixas), laranja só nos detalhes. */
+:root {
+  --ponte: #3f2a1d;           /* tom mocha entre as cenas */
+  --mocha: #4c3324;
+  --cappuccino: #b08a68;
+  --creme: #f7eee2;
+  --creme-suave: rgb(247 238 226 / .84);
+  --laranja: #fd8802;         /* cor da marca: botões, linhas */
+  --laranja-claro: #ffa33a;   /* destaque de texto sobre a imagem */
+  --amarelo: #fea901;
+  --linha-fina: rgb(247 238 226 / .3); /* linhas finas cinza-claro */
+  --brilho-linha: 0 0 7px rgb(253 136 2 / .55), 0 0 2px rgb(255 170 80 / .5); /* leve brilho alaranjado */
+  --sombra-texto: 0 1px 2px rgb(20 12 6 / .35), 0 8px 34px rgb(30 18 10 / .55);
+
+  --fonte-titulo: "Syne", "Inter Tight", system-ui, sans-serif;
+  --fonte-texto: "Inter Tight", system-ui, sans-serif;
+
+  --gutter: clamp(20px, 5vw, 72px);
+  --largura: 1240px;
+  --ease: cubic-bezier(.2, .7, .1, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+/* Revisão tipográfica: palavras sempre inteiras, sem hifenização e sem quebra arbitrária */
+html, body, *, *::before, *::after {
+  -webkit-hyphens: none; hyphens: none;
+  word-break: normal; overflow-wrap: normal;
+}
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto; }
+body {
+  margin: 0;
+  color: var(--creme);
+  font: 400 clamp(16px, 1.05vw, 18px)/1.7 var(--fonte-texto);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  /* fundo cappuccino/madeira que aparece entre uma cena e outra */
+  background:
+    radial-gradient(70% 30% at 20% 30%, rgb(176 138 104 / .35), transparent 70%),
+    radial-gradient(60% 25% at 85% 65%, rgb(253 136 2 / .10), transparent 70%),
+    linear-gradient(180deg, var(--ponte) 0%, var(--mocha) 45%, #5a3d2a 75%, #2e1e14 100%);
+}
+/* Grão de filme bem leve */
+body::after {
+  content: ""; position: fixed; inset: -50%; z-index: 90; pointer-events: none; opacity: .06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grao 1s steps(4) infinite;
+}
+@keyframes grao { 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-2%, -1%); } }
+
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--fonte-titulo); font-weight: 500; line-height: 1.04; margin: 0 0 .5em; letter-spacing: -.015em; text-wrap: balance; color: var(--creme); }
+h1 { font-size: clamp(42px, 6.2vw, 96px); }
+h2 { font-size: clamp(36px, 4.6vw, 70px); }
+h3 { font-size: clamp(18px, 1.4vw, 22px); font-weight: 600; letter-spacing: 0; margin-bottom: .4em; }
+h1 em, h2 em { font-style: normal; color: inherit; }
+p { margin: 0 0 1em; color: var(--creme-suave); text-wrap: pretty; }
+h1, h2, h3, p, .rotulo, .palavras, label { text-shadow: var(--sombra-texto); }
+
+/* ── Barra de progresso ────────────────────────────────────────────────── */
+.progresso { position: fixed; inset: 0 0 auto; height: 3px; z-index: 70; pointer-events: none; }
+.progresso span { display: block; height: 100%; background: linear-gradient(90deg, var(--amarelo), var(--laranja)); transform-origin: left; transform: scaleX(var(--p, 0)); }
+
+/* ── Topo ──────────────────────────────────────────────────────────────── */
+.topo {
+  position: fixed; inset: 0 0 auto; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 16px var(--gutter);
+  transition: background .5s var(--ease), padding .5s var(--ease);
+}
+.topo::before { /* degradê sutil no lugar de faixa sólida */
+  content: ""; position: absolute; inset: 0 0 -30px; z-index: -1; pointer-events: none; opacity: 0;
+  background: linear-gradient(to bottom, rgb(40 26 17 / .75), rgb(40 26 17 / .35) 60%, transparent);
+  transition: opacity .6s var(--ease);
+}
+.topo.rolou { padding-block: 10px; }
+.topo.rolou::before { opacity: 1; }
+.marca { text-decoration: none; display: flex; align-items: center; }
+.marca-logo { height: 160px; width: 160px; transition: transform .6s var(--ease), width .5s var(--ease), height .5s var(--ease); filter: drop-shadow(0 8px 24px rgb(0 0 0 / .4)); }
+.topo.rolou .marca-logo { width: 84px; height: 84px; }
+@media (max-width: 760px) { .marca-logo { width: 104px; height: 104px; } .topo.rolou .marca-logo { width: 64px; height: 64px; } }
+.marca:hover .marca-logo { transform: rotate(-8deg) scale(1.05); }
+.menu { display: flex; gap: 28px; align-items: center; font-size: 14px; letter-spacing: .04em; text-shadow: 0 1px 10px rgb(0 0 0 / .4); }
+.menu a { text-decoration: none; opacity: .88; position: relative; transition: opacity .3s; }
+.menu a:not(.menu-cta) { /* laranja da logo, com sombra escura para ler sobre a farofa clara do vídeo */
+  color: var(--laranja); font-weight: 600; opacity: 1;
+  text-shadow: 0 1px 2px rgb(20 12 6 / .9), 0 0 10px rgb(20 12 6 / .75), 0 0 22px rgb(20 12 6 / .5);
+}
+.menu a:not(.menu-cta)::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: rgb(253 136 2 / .8); transform: scaleX(0); transform-origin: right; transition: transform .5s var(--ease); }
+.menu a:not(.menu-cta):hover::after { transform: scaleX(1); transform-origin: left; }
+.menu a:hover { opacity: 1; }
+.menu-cta { /* mesmo laranja efeito vidro dos botões */
+  color: var(--creme); font-weight: 600; padding: 10px 18px; border-radius: 999px; opacity: 1 !important; cursor: pointer;
+  background: linear-gradient(135deg, rgb(253 136 2 / .42), rgb(253 136 2 / .16) 60%, rgb(255 170 80 / .26));
+  -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px rgb(255 170 80 / .7), inset 0 1px 0 rgb(255 255 255 / .28), 0 10px 26px -14px rgb(253 136 2 / .7);
+  text-shadow: 0 1px 6px rgb(30 18 10 / .45);
+  transition: transform .4s var(--ease), background .3s;
+}
+.menu-cta:hover { transform: translateY(-2px); background: linear-gradient(135deg, rgb(253 136 2 / .58), rgb(253 136 2 / .26) 60%, rgb(255 170 80 / .36)); }
+.menu-cta { white-space: nowrap; }
+@media (max-width: 860px) {
+  .menu a:not(.menu-cta) { display: none; }
+  .menu { flex-shrink: 0; }
+  .menu-cta { font-size: 13px; padding: 9px 15px; }
+}
+
+/* ── Abertura cinematográfica ──────────────────────────────────────────── */
+.cine { position: relative; height: var(--altura, 420vh); }
+/* z-index negativo: a primeira cena abaixo se dissolve POR CIMA do fim do vídeo, sem faixa entre eles */
+.cine-palco { position: sticky; top: 0; z-index: -2; height: 100vh; height: 100svh; overflow: hidden; }
+.cine-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Foco de luz discreto e quente sobre a farofa caindo (respira devagar) */
+.cine-luz {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 22% 38% at 61% 36%, rgb(255 214 160 / .26), transparent 70%),
+    radial-gradient(ellipse 40% 55% at 60% 45%, rgb(255 190 120 / .10), transparent 75%);
+  animation: luz 7s ease-in-out infinite alternate;
+}
+@keyframes luz { from { opacity: .65; } to { opacity: 1; } }
+@media (max-width: 760px) { .cine-luz { background: radial-gradient(ellipse 45% 35% at 50% 38%, rgb(255 214 160 / .22), transparent 70%); } }
+.cine-vinheta {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(120% 95% at 58% 45%, transparent 60%, rgb(30 18 10 / .35) 100%),
+    linear-gradient(to bottom, rgb(30 18 10 / .35) 0%, transparent 18%, transparent 80%, rgb(30 18 10 / .25) 100%);
+}
+.momento {
+  position: absolute; inset: auto var(--gutter) 14vh; max-width: 640px; isolation: isolate;
+  opacity: 0; transform: translateY(24px); filter: blur(6px);
+  transition: opacity .8s var(--ease), transform 1s var(--ease), filter .8s var(--ease);
+  pointer-events: none;
+}
+/* Sombra esfumada atrás do texto: sem retângulo, só uma névoa escura que some nas bordas */
+.momento::before {
+  content: ""; position: absolute; inset: -45% -30%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgb(30 18 10 / .7), rgb(30 18 10 / .38) 55%, transparent 100%);
+}
+.momento.ativo { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+.momento--direita { left: auto; right: var(--gutter); }
+.momento--centro { left: 50%; right: auto; transform: translate(-50%, 24px); text-align: center; width: min(680px, calc(100% - 2 * var(--gutter))); }
+.momento--centro.ativo { transform: translate(-50%, 0); }
+/* Frase do hero menor, com o texto de apoio justificado na mesma largura do título */
+.momento--inicio { max-width: 640px; }
+.titulo-abertura { margin: 0; font-size: clamp(30px, 3.7vw, 54px); line-height: 1.08; }
+/* Hero em duas linhas: "Farofa Premium" em cima, a frase menor embaixo */
+.titulo-abertura .linha-1, .titulo-abertura .linha-2 { display: block; }
+.titulo-abertura .linha-2 { font-size: .6em; line-height: 1.2; margin-top: .25em; white-space: nowrap; }
+@media (max-width: 760px) { .titulo-abertura .linha-2 { white-space: normal; } }
+.apoio { font-size: clamp(16px, 1.3vw, 20px); margin: 0; }
+.destaque { font-family: var(--fonte-titulo); font-weight: 500; font-size: clamp(28px, 3.2vw, 50px); line-height: 1.1; color: var(--creme); margin: 0 0 .45em; }
+.momento--fim { text-align: left; } /* bloco à direita, linhas alinhadas à esquerda entre si */
+.momento--fim .destaque { margin: 0; } /* mesmo tamanho de "Uma experiência de sabor." */
+.momento .destaque:last-child { margin-bottom: 0; }
+.selo { margin: 1em 0 0 !important; font-family: var(--fonte-titulo); font-weight: 600; font-size: 14px; letter-spacing: .22em; text-transform: uppercase; color: var(--amarelo) !important; }
+.momento--centro .botoes { justify-content: center; }
+.cine-dica {
+  position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
+  display: grid; justify-items: center; gap: 8px; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; opacity: .75;
+  transition: opacity .5s;
+}
+.cine-dica span { width: 1px; height: 38px; background: linear-gradient(var(--creme), transparent); animation: dica 2s var(--ease) infinite; }
+@keyframes dica { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+.cine.andou .cine-dica { opacity: 0; }
+
+/* ── Cenas: cada seção é um trecho do filme em tela cheia ──────────────── */
+/* Sem isolation: todos os filmes ficam numa mesma camada (abaixo de todos os textos),
+   e cada filme novo entra por cima do anterior com um degradê longo = transição invisível. */
+.cena {
+  position: relative;
+  min-height: 92vh; padding: 14vh var(--gutter);
+  display: grid; align-items: center;
+}
+/* Título ocupa a mesma largura do texto: títulos e textos alinhados na mesma coluna */
+.cena-texto h2 { text-wrap: wrap; }
+
+/* Linhas finas com leve brilho alaranjado (uma regra só para o site inteiro) */
+.fecho::before, .item::before, .palavras li::before, .campo::after, .rodape-conteudo::before, .rodape-links a::after {
+  content: ""; display: block; height: 1px; background: var(--linha-fina); box-shadow: var(--brilho-linha); pointer-events: none;
+}
+.rotulo { display: block; font-size: 12px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--amarelo); margin-bottom: 22px; }
+
+/* Cada filme ocupa só a própria seção (com uma sobra de 4vh em cima e embaixo), então
+   o vídeo aparece quase no tamanho original, sem zoom. Ele se dissolve no topo e na base:
+   entre uma cena e outra a imagem passa por um escurecido suave no tom mocha. */
+.filme {
+  position: absolute; inset: -4vh 0; z-index: -1; pointer-events: none; will-change: transform;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / .45) 8vh, #000 18vh, #000 calc(100% - 18vh), rgb(0 0 0 / .45) calc(100% - 8vh), transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / .45) 8vh, #000 18vh, #000 calc(100% - 18vh), rgb(0 0 0 / .45) calc(100% - 8vh), transparent 100%);
+}
+.filme--fim { /* última cena: dissolve mais longo embaixo, no rodapé */
+  inset: -4vh 0 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / .45) 8vh, #000 18vh, #000 calc(100% - 34vh), transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / .45) 8vh, #000 18vh, #000 calc(100% - 34vh), transparent 100%);
+}
+/* Fim da abertura → primeira cena: a carne se dissolve no mocha antes de a farofa
+   caindo aparecer, assim a farofa nunca parece sair de dentro da carne */
+#sobre .filme { top: 2vh; }
+#sobre::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -30vh; height: 56vh; z-index: -1; pointer-events: none;
+  /* escurece o pé da abertura, fica sólido na emenda (30vh) e se desfaz por baixo da farofa */
+  background: linear-gradient(to bottom, rgb(63 42 29 / 0) 0, rgb(63 42 29 / .55) 14vh, rgb(63 42 29 / .92) 24vh, #3f2a1d 30vh, rgb(63 42 29 / .6) 40vh, rgb(63 42 29 / 0) 56vh);
+}
+.filme video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+  opacity: 0; transform: scale(1.12); filter: blur(10px);
+  transition: opacity 1.8s var(--ease), transform 2.6s var(--ease), filter 1.8s var(--ease);
+}
+.filme.visto video { opacity: 1; transform: scale(1); filter: none; }
+/* Ingredientes ("O que vai dentro..."): seção mais alta (respira entre as vizinhas) e a carne um pouco menor:
+   o vídeo ocupa a largura toda, como nas outras cenas (sem escurecer as laterais), mas no formato natural (16:9)
+   em vez de ampliado para cobrir a altura; em cima e embaixo ele se dissolve no mocha. Só no computador.
+   (v3.5 tinha 84% da largura com as laterais esfumadas: o usuário achou fora do padrão.) */
+@media (min-width: 861px) {
+  #ingredientes { min-height: 112vh; }
+  #ingredientes .filme video {
+    inset: auto; left: 0; top: 50%; translate: 0 -50%;
+    width: 100%; height: auto; aspect-ratio: 16 / 9;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+            mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+  }
+}
+/* Loop sem engasgo: o vídeo ativo fica por cima; o outro espera por baixo (troca instantânea, sem transição) */
+.filme video[data-duplo] { z-index: 1; }
+.filme video[data-duplo].ativo { z-index: 2; }
+/* Névoa mocha do lado do texto (gradiente, nunca borda reta) */
+.filme::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.cena--esquerda .filme::after { background: linear-gradient(90deg, rgb(48 31 21 / .82) 0%, rgb(48 31 21 / .55) 34%, rgb(48 31 21 / .1) 62%, transparent 80%); }
+.cena--direita .filme::after { background: linear-gradient(270deg, rgb(48 31 21 / .82) 0%, rgb(48 31 21 / .55) 34%, rgb(48 31 21 / .1) 62%, transparent 80%); }
+.cena--baixo .filme::after { background: linear-gradient(0deg, rgb(48 31 21 / .9) 12%, rgb(48 31 21 / .55) 42%, rgb(48 31 21 / .15) 70%, transparent 88%); }
+.cena--centro .filme::after { background: radial-gradient(ellipse 70% 65% at 50% 52%, rgb(48 31 21 / .78), rgb(48 31 21 / .55) 55%, rgb(48 31 21 / .35) 100%); }
+
+.cena-texto { position: relative; z-index: 2; width: 100%; max-width: 580px; }
+.cena-texto--longo { max-width: 640px; }
+.cena-texto--longo p { font-size: clamp(15.5px, 1vw, 17px); }
+.fecho { margin-top: 1.6em !important; font-family: var(--fonte-titulo); font-weight: 500; font-size: clamp(19px, 1.5vw, 23px) !important; line-height: 1.35; color: var(--creme) !important; }
+.fecho { text-align: left !important; }
+.fecho::before { margin-bottom: 20px; }
+
+/* Parágrafos alinhados à esquerda (sem justificado, espaçamento natural entre palavras) */
+.cena-texto p, .item p, .palavras span, .momento .apoio { text-align: left; }
+.cena--esquerda .cena-texto { justify-self: start; margin-left: max(0px, calc((100vw - var(--largura)) / 2 - var(--gutter))); }
+.cena--direita .cena-texto { justify-self: end; margin-right: max(0px, calc((100vw - var(--largura)) / 2 - var(--gutter))); }
+.cena--baixo { align-items: end; }
+.cena-texto--largo { max-width: var(--largura); justify-self: center; }
+/* Contato: coluna central, mas título, texto, botões e formulário alinhados à esquerda na mesma linha */
+.cena--centro .cena-texto { justify-self: center; text-align: left; max-width: 720px; }
+
+/* Títulos: palavras sobem uma a uma (sem barra embaixo) */
+.titulo-anima .pa { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.titulo-anima .pa > span { display: inline-block; transform: translateY(105%); transition: transform 1.1s var(--ease); transition-delay: calc(var(--i) * 70ms + 150ms); }
+.visto .titulo-anima .pa > span { transform: none; }
+
+/* ── Ingredientes: colunas soltas, só uma linha fina separando ─────────── */
+.itens { display: grid; grid-template-columns: repeat(2, 1fr); gap: 36px 64px; margin-top: 40px; }
+.item::before { margin-bottom: 22px; }
+.item { position: relative;
+  opacity: 0; transform: translateY(24px); transition: opacity 1s var(--ease), transform 1.2s var(--ease); }
+.visto .item { opacity: 1; transform: none; }
+.visto .item:nth-child(1) { transition-delay: .5s; }
+.visto .item:nth-child(2) { transition-delay: .62s; }
+.visto .item:nth-child(3) { transition-delay: .74s; }
+.visto .item:nth-child(4) { transition-delay: .86s; }
+.item p { margin: 0; font-size: 15.5px; }
+@media (max-width: 760px) { .itens { grid-template-columns: 1fr; gap: 26px; } }
+
+/* ── Feito à mão ───────────────────────────────────────────────────────── */
+.palavras { list-style: none; margin: 34px 0 0; padding: 0; display: grid; gap: 0; }
+.palavras li { display: grid; grid-template-columns: 150px 1fr; gap: 20px; align-items: baseline; padding-bottom: 16px; }
+.palavras strong { font-family: var(--fonte-titulo); font-weight: 600; font-size: clamp(14px, 1.15vw, 17px); text-transform: uppercase; letter-spacing: .08em; color: var(--creme); }
+.palavras li { position: relative; padding-top: 17px; }
+.palavras li::before { position: absolute; top: 0; left: 0; right: 0; }
+.palavras span { font-size: 14.5px; color: var(--creme-suave); line-height: 1.55; }
+@media (max-width: 560px) { .palavras li { grid-template-columns: 1fr; gap: 6px; } }
+
+/* Vapor subindo sobre a panela */
+.vapor { position: absolute; inset: 0; }
+.vapor i {
+  position: absolute; bottom: 36%; left: 32%; width: 24vw; height: 24vw; border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 250 240 / .26), transparent 65%);
+  filter: blur(20px); opacity: 0; animation: vapor 9s ease-in infinite;
+}
+.vapor i:nth-child(2) { left: 22%; animation-delay: 3s; }
+.vapor i:nth-child(3) { left: 42%; animation-delay: 6s; }
+@keyframes vapor {
+  0% { transform: translate(-50%, 20%) scale(.6); opacity: 0; }
+  30% { opacity: .9; }
+  100% { transform: translate(-40%, -90%) scale(1.4); opacity: 0; }
+}
+
+/* ── Combina com: a mesa em tela cheia, título em cima, pratos embaixo ─── */
+/* Mesma linguagem das outras cenas: vídeo dissolvido no mocha, texto solto, linhas finas */
+.cena--pratos { min-height: 100vh; align-items: stretch; padding-block: 15vh 10vh; }
+.pratos-texto { display: flex; flex-direction: column; justify-content: space-between; gap: 32vh; }
+.pratos-topo { max-width: 640px; }
+.pratos-topo p { font-size: clamp(15.5px, 1vw, 17px); }
+/* escurece o alto (velas) e o pé (mesa) onde mora o texto; os pratos no meio ficam limpos */
+.cena--pratos .filme::after {
+  background: linear-gradient(180deg, rgb(48 31 21 / .78) 0%, rgb(48 31 21 / .35) 26%, transparent 42%, transparent 58%, rgb(48 31 21 / .55) 74%, rgb(48 31 21 / .9) 100%);
+}
+/* Pratos bem espaçados e cada texto em no máximo 3 linhas:
+   5 lado a lado no computador (texto um pouco menor em notebooks); 3 + 2 em telas médias;
+   2 por linha em tablets; 1 por linha no celular */
+.cena--pratos .cena-texto--largo { max-width: 1640px; width: 100%; }
+.itens--pratos { grid-template-columns: repeat(5, 1fr); gap: 40px clamp(48px, 3.6vw, 72px); margin-top: 0; }
+.itens--pratos p { max-width: 36ch; }
+.visto .itens--pratos .item:nth-child(5) { transition-delay: .98s; }
+@media (max-width: 1699px) {
+  .itens--pratos { column-gap: 44px; }
+  .itens--pratos p { font-size: 14px; }
+}
+@media (max-width: 1479px) {
+  .itens--pratos { grid-template-columns: repeat(3, 1fr); }
+  .itens--pratos p { font-size: 15.5px; }
+  .pratos-texto { gap: 18vh; }
+}
+@media (max-width: 1000px) {
+  .itens--pratos { grid-template-columns: repeat(2, 1fr); column-gap: 40px; }
+  .itens--pratos .item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .itens--pratos { grid-template-columns: 1fr; row-gap: 28px; }
+}
+
+/* ── Contato: formulário solto, campos só com linha ────────────────────── */
+/* Contato: a coluna tem exatamente a largura do título; texto e formulário não passam dele */
+.cena--centro .cena-texto--form { width: fit-content; max-width: 100%; }
+.cena-texto--form > p, .cena-texto--form > .form { width: 0; min-width: 100%; }
+/* Título do contato sempre em uma linha só (o tamanho acompanha a largura da tela).
+   Seletor mais forte que ".cena-texto h2", que liberava a quebra de linha. */
+.cena-texto .titulo-linha { white-space: nowrap; text-wrap: nowrap; font-size: clamp(20px, 7.2vw, 64px); } /* cabe até em telas de 320px */
+.botoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; margin-top: 44px; text-align: left; }
+.campo { display: grid; gap: 4px; }
+.campo--inteiro { grid-column: 1 / -1; }
+.campo label { font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: rgb(247 238 226 / .72); }
+.campo input, .campo textarea {
+  width: 100%; font: inherit; color: var(--creme);
+  background: transparent; border: 0; border-radius: 0;
+  padding: 10px 2px 12px; transition: border-color .4s, background .4s; resize: vertical;
+}
+.campo input:focus, .campo textarea:focus { outline: none; background: linear-gradient(to top, rgb(247 238 226 / .06), transparent 70%); }
+.campo::after { margin-top: -4px; transition: background .4s, box-shadow .4s; }
+.campo:focus-within::after { background: rgb(247 238 226 / .8); box-shadow: 0 0 10px rgb(253 136 2 / .75), 0 0 3px rgb(255 170 80 / .7); }
+.campo.erro::after { background: #ff8a7a; }
+.pote { position: absolute; left: -9999px; }
+.form-acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.form-status { min-height: 1.4em; margin: 0; font-size: 14px; }
+.form-status.ok { color: #b9e6a8; }
+.form-status.falha { color: #ffb0a3; }
+@media (max-width: 640px) { .form { grid-template-columns: 1fr; } }
+
+/* ── Botões ────────────────────────────────────────────────────────────── */
+.botao {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  font: 600 15px/1 var(--fonte-texto); letter-spacing: .02em; text-decoration: none; cursor: pointer;
+  /* Laranja efeito vidro: translúcido, desfoca o vídeo por trás, borda e reflexo de luz */
+  color: var(--creme); border: 0; border-radius: 999px;
+  background: linear-gradient(135deg, rgb(253 136 2 / .42), rgb(253 136 2 / .16) 60%, rgb(255 170 80 / .26));
+  -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px rgb(255 170 80 / .7), inset 0 1px 0 rgb(255 255 255 / .28), 0 12px 30px -14px rgb(253 136 2 / .7);
+  text-shadow: 0 1px 6px rgb(30 18 10 / .45);
+  padding: 17px 30px; transition: transform .4s var(--ease), filter .3s, background .3s;
+}
+.botao::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .45) 50%, transparent 70%); transform: translateX(-120%); transition: transform .9s var(--ease); }
+.botao:hover { transform: translateY(-2px); background: linear-gradient(135deg, rgb(253 136 2 / .58), rgb(253 136 2 / .26) 60%, rgb(255 170 80 / .36)); }
+.botao:hover::after { transform: translateX(120%); }
+.botao--linha { background: rgb(247 238 226 / .06); color: var(--creme); box-shadow: inset 0 0 0 1px rgb(247 238 226 / .7); backdrop-filter: blur(6px); }
+.botao--linha::after { display: none; }
+.botao--linha:hover { background: rgb(247 238 226 / .16); }
+.botao[disabled] { opacity: .6; cursor: progress; }
+
+/* ── WhatsApp flutuante ────────────────────────────────────────────────── */
+.whats {
+  position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 60;
+  width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center;
+  background: #25d366; color: #fff; box-shadow: 0 10px 30px rgb(20 12 6 / .4);
+  transform: scale(0); transition: transform .5s var(--ease);
+}
+.whats.visivel { transform: scale(1); }
+.whats:hover { transform: scale(1.07); }
+.whats svg { width: 30px; height: 30px; }
+.whats::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #25d366; animation: pulso 2.6s ease-out infinite; }
+@keyframes pulso { from { transform: scale(1); opacity: .7; } to { transform: scale(1.6); opacity: 0; } }
+
+/* ── Rodapé ────────────────────────────────────────────────────────────── */
+/* Rodapé mais perto do formulário: menos espaço embaixo do Contato e em cima do rodapé */
+#contato { padding-bottom: 6vh; align-items: end; }
+.rodape { position: relative; padding: 28px var(--gutter) 40px; }
+.rodape-conteudo { max-width: var(--largura); margin: 0 auto; display: grid; grid-template-columns: auto 1fr auto; gap: 18px 36px; align-items: center; position: relative; padding-top: 32px; }
+.rodape-conteudo::before { position: absolute; top: 0; left: 0; right: 0; }
+.rodape-logo { width: 80px; height: 80px; }
+.rodape-links { display: flex; gap: 22px; font-size: 14px; justify-self: end; letter-spacing: .04em; }
+.rodape-links a { text-decoration: none; opacity: .85; cursor: pointer; display: inline-block; }
+.rodape-links a { /* mesmo laranja dos links do header */
+  color: var(--laranja); font-weight: 600; opacity: 1;
+  text-shadow: 0 1px 2px rgb(20 12 6 / .9), 0 0 10px rgb(20 12 6 / .75), 0 0 22px rgb(20 12 6 / .5);
+}
+.rodape-links a::after { margin-top: 3px; }
+.rodape-links a:hover { opacity: 1; }
+.rodape-ano { font-size: 13px; opacity: .6; }
+@media (max-width: 760px) { .rodape-conteudo { grid-template-columns: auto 1fr; } .rodape-links, .rodape-ano { grid-column: 1 / -1; } .rodape-links { justify-self: start; } }
+
+/* ── Revelar ao rolar ──────────────────────────────────────────────────── */
+.revelar { opacity: 0; transform: translateY(44px); transition: opacity 1.1s var(--ease), transform 1.3s var(--ease); }
+.revelar.visto { opacity: 1; transform: none; }
+
+/* ── Celular ───────────────────────────────────────────────────────────── */
+@media (max-width: 860px) {
+  .cena { min-height: 90vh; padding: 14vh var(--gutter) 10vh; align-items: end; }
+  .cena--esquerda .cena-texto, .cena--direita .cena-texto { justify-self: stretch; margin: 0; }
+  .cena--esquerda .filme::after, .cena--direita .filme::after, .cena--baixo .filme::after {
+    background: linear-gradient(0deg, rgb(48 31 21 / .9) 18%, rgb(48 31 21 / .6) 48%, rgb(48 31 21 / .15) 75%, transparent 92%); }
+  .momento, .momento--direita { left: var(--gutter); right: var(--gutter); bottom: 10vh; }
+  .pratos-texto { gap: 22vh; }
+  .cena--pratos .filme::after { background: linear-gradient(180deg, rgb(48 31 21 / .8) 0%, rgb(48 31 21 / .3) 30%, transparent 42%, rgb(48 31 21 / .55) 58%, rgb(48 31 21 / .92) 80%); }
+  .vapor i { width: 40vw; height: 40vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .revelar, .item, .momento--inicio { opacity: 1; transform: none; filter: none; }
+  .titulo-anima .pa > span { transform: none; }
+  .titulo-anima::after, .palavras strong::before { transform: none; }
+  .filme video { opacity: 1; transform: none; filter: none; }
+  .cine { height: 100svh; }
+  .momento:not(.momento--inicio), .cine-dica, .vapor, .cine-luz { display: none; }
+}

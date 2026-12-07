@@ -423,6 +423,22 @@ h1, h2, h3, p, .rotulo, .palavras, label { text-shadow: var(--sombra-texto); }
   .vapor i { width: 40vw; height: 40vw; }
 }
 
+/* Celular em pé: os vídeos são horizontais. Ampliados para cobrir a tela, sobrava só 1/4 da cena.
+   Agora cada vídeo ocupa 60% da altura da tela (mostra o dobro da imagem), alinhado ao topo da cena,
+   e se dissolve no mocha em cima e embaixo. O texto começa logo abaixo da imagem, sem cobri-la. (v3.8, opção B do usuário) */
+@media (max-width: 860px) and (orientation: portrait) {
+  .cena, .cena--pratos { padding-top: 54vh; }
+  .filme video {
+    inset: auto; left: 50%; top: 2vh; translate: -50% 0;
+    width: auto; height: 60vh; aspect-ratio: 16 / 9;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 80%, transparent);
+            mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 80%, transparent);
+  }
+  /* Combina com: a mesa fica em cima, como nas outras cenas, então os pratos vêm logo depois do título */
+  .cena--pratos .pratos-texto { gap: 7vh; }
+  .cena--pratos .filme::after { background: linear-gradient(180deg, transparent 0%, transparent 40%, rgb(48 31 21 / .6) 56%, rgb(48 31 21 / .92) 72%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .revelar, .item, .momento--inicio { opacity: 1; transform: none; filter: none; }

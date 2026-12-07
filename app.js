@@ -68,11 +68,35 @@
     // Para voltar a deslocar o filme para a direita, use um valor como 0.1.
     const DESLOCAR = 0;
     const FUNDO = "#2b1c13";
+    // Celular em pé (mesma regra do CSS): faixa com 60% da altura, centro a 42% da tela
+    const retrato = matchMedia("(max-width: 860px) and (orientation: portrait)");
+    const FAIXA_ALTURA = 0.60, FAIXA_CENTRO = 0.42;
+    retrato.addEventListener("change", () => { desenhado = -1; desenhar(Math.round(atual), true); });
     function desenhar(i, forcar) {
       const j = maisProximo(i);
       if (j < 0 || (j === desenhado && !forcar)) return;
       const img = quadros[j];
       const cw = canvas.width, ch = canvas.height;
+      // Celular em pé: em vez de ampliar até cobrir a tela (sobrava só 1/4 da cena),
+      // a cena ocupa 60% da altura, mostra o dobro da imagem e se dissolve no fundo em cima e embaixo.
+      if (retrato.matches) {
+        const h = ch * FAIXA_ALTURA, w = h * img.naturalWidth / img.naturalHeight;
+        const y = ch * FAIXA_CENTRO - h / 2;
+        ctx.globalCompositeOperation = "source-over";
+        ctx.clearRect(0, 0, cw, ch);
+        ctx.drawImage(img, (cw - w) / 2, y, w, h);
+        ctx.globalCompositeOperation = "destination-out";
+        const sumir = (de, ate) => {
+          const g = ctx.createLinearGradient(0, de, 0, ate);
+          g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = g; ctx.fillRect(0, Math.min(de, ate), cw, Math.abs(ate - de));
+        };
+        sumir(y, y + h * 0.16);
+        sumir(y + h, y + h * 0.80);
+        ctx.globalCompositeOperation = "source-over";
+        desenhado = j;
+        return;
+      }
       const escala = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
       const w = img.naturalWidth * escala, h = img.naturalHeight * escala;
       const x = (cw - w) / 2 + cw * DESLOCAR;
